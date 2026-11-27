@@ -1,0 +1,12 @@
+# Données : elles vivent sur S3, jamais dans Git
+data/
+*.csv
+*.parquet
+*.zip
+*.duckdb
+# Python
+.venv/
+__pycache__/
+# Secrets
+*.env
+s3.env
