@@ -1,0 +1,70 @@
+# Ingestion bronze : télécharge F1DB et dépose les CSV bruts dans s3://<bucket>/bigdata_project/bronze/
+#
+# Prérequis (créés par les commandes du README, étape 2) :
+#   - ConfigMap f1-ingest-script : contient src/ingest/download_f1db.py
+#   - ConfigMap f1-s3-config     : AWS_ENDPOINT_URL, AWS_DEFAULT_REGION, BUCKET, PROJECT_PREFIX, F1DB_VERSION
+#   - Secret    f1-s3-credentials: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN
+#
+# Le Job est idempotent : le relancer réécrit les mêmes objets (même version F1DB => même SHA-256).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: f1-ingest-bronze
+  labels:
+    app.kubernetes.io/part-of: bigdata-project
+    app.kubernetes.io/component: ingest
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/part-of: bigdata-project
+        app.kubernetes.io/component: ingest
+    spec:
+      restartPolicy: Never
+      volumes:
+        - name: script
+          configMap:
+            name: f1-ingest-script
+        - name: work
+          emptyDir:
+            sizeLimit: 64Mi
+      # 1) Téléchargement + extraction + manifeste (Python, bibliothèque standard uniquement)
+      initContainers:
+        - name: download
+          image: python:3.12-slim
+          command: ["python", "/scripts/download_f1db.py", "--out", "/work/bronze"]
+          envFrom:
+            - configMapRef:
+                name: f1-s3-config
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          volumeMounts:
+            - { name: script, mountPath: /scripts, readOnly: true }
+            - { name: work, mountPath: /work }
+      # 2) Upload vers S3 avec l'image officielle AWS CLI (même méthode que le lab du module 03)
+      containers:
+        - name: upload
+          image: amazon/aws-cli:2.22.0
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              DEST="s3://$BUCKET/$PROJECT_PREFIX/bronze/"
+              echo "[upload] $(date -u +%FT%TZ) -> $DEST"
+              aws s3 cp /work/bronze/ "$DEST" --recursive
+              echo "[upload] content of $DEST"
+              aws s3 ls "$DEST" --recursive --human-readable --summarize
+          envFrom:
+            - configMapRef:
+                name: f1-s3-config
+            - secretRef:
+                name: f1-s3-credentials
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          volumeMounts:
+            - { name: work, mountPath: /work, readOnly: true }
