@@ -2,7 +2,11 @@
 
 **Auteurs** : DJABALI Messade · DIMAILIG Maureen · KONE Dossongui (ING5 APP Data & IA Gr03)
 
-**Prérequis** : un service Onyxia `vscode-python` ou `vscode-pyspark` (Python ≥ 3.12, `aws`, `kubectl`, rôle Kubernetes admin du service) ; le bucket personnel `user-<id>` créé (page *Mes fichiers*) ; `pip install -r requirements.txt` (DuckDB, pandas, pyarrow). PySpark n'est utilisé que pour le benchmark (`vscode-pyspark`).
+**Prérequis** : 
+- un service Onyxia `vscode-python` ou `vscode-pyspark` (Python ≥ 3.12, `aws`, `kubectl`, rôle Kubernetes admin du service)
+- Le bucket personnel `user-<id>` créé (page *Mes fichiers*)
+- `pip install -r requirements.txt` (DuckDB, pandas, pyarrow)
+- PySpark n'est utilisé que pour le benchmark (`vscode-pyspark`)
 
 **Dataset** : [F1DB](https://github.com/f1db/f1db), l'archive `f1db-csv.zip` de la release `v2026.21.0` ([releases](https://github.com/f1db/f1db/releases)), licence **CC BY 4.0**, téléchargée le **04/12/2026**. On garde 5 CSV bruts, soit **4,59 Mo** : `races-race-results` (27 753 lignes), `races` (1 172), `drivers` (921), `constructors` (187), `circuits` (78). Les tailles et SHA-256 sont dans `bronze/_manifest.json`.
 
