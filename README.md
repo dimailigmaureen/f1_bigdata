@@ -37,3 +37,5 @@ python src/benchmark/bench_engines.py --root data    # 6. mesure DuckDB vs Spark
 ```
 
 **Reprise et relance** : chaque étape réécrit entièrement ses sorties, donc relancer est sans risque (idempotent). En cas d'échec, on relance seulement l'étape fautive : `python src/run_pipeline.py --step silver` ou `--step gold`. Le gold relit le silver depuis S3. Le Job d'ingestion est supprimé puis recréé par `run_ingest_job.sh`. En cas d'erreur `ExpiredToken`, `403` ou `InvalidAccessKeyId`, on renouvelle les identifiants (relancer le service ou recopier le script *S3 Profile* d'Onyxia), puis on refait `source src/env.sh`. Sans accès à S3, `python src/run_pipeline.py --root data` exécute le même pipeline en local.
+
+**Utilisation de l'IA** : nous avons utilisé l'assistant Claude (Anthropic) pour nous aider à reformuler et améliorer la rédaction de ce README.
